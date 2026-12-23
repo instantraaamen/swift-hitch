@@ -31,7 +31,7 @@
     }
 
     private var link: CADisplayLink?
-    private var lastTimestamp: CFTimeInterval = 0
+    private var clock = FrameClock()
     private var observers: [NSObjectProtocol] = []
     private var pending: Interaction?
     private var framesUntilRefresh = refreshInterval
@@ -63,7 +63,7 @@
         ) {
           [weak self] _ in
           MainActor.assumeIsolated {
-            self?.lastTimestamp = 0
+            self?.clock.reset()
             self?.pending = nil
             self?.installTouchRecorder()
             DeviceState.refresh()
@@ -75,7 +75,7 @@
         ) {
           [weak self] _ in
           MainActor.assumeIsolated {
-            self?.lastTimestamp = 0
+            self?.clock.reset()
             self?.pending = nil
             DeviceState.refresh()
           }
@@ -114,7 +114,7 @@
     func stop() {
       link?.invalidate()
       link = nil
-      lastTimestamp = 0
+      clock.reset()
       pending = nil
       observers.forEach(NotificationCenter.default.removeObserver)
       observers = []
@@ -122,11 +122,10 @@
     }
 
     @objc private func tick(_ link: CADisplayLink) {
-      defer { lastTimestamp = link.timestamp }
-      guard lastTimestamp > 0 else { return }
-      let interval = (link.timestamp - lastTimestamp) * 1000
-      let expected = (link.targetTimestamp - link.timestamp) * 1000
-      Recorder.shared.addFrame(interval: interval, expected: max(expected, 0))
+      guard
+        let frame = clock.tick(timestamp: link.timestamp, targetTimestamp: link.targetTimestamp)
+      else { return }
+      Recorder.shared.addFrame(interval: frame.interval, expected: frame.expected)
       // A recording that starts at launch begins before a scene is connected and before the
       // battery state is known. Both are there once frames are being delivered.
       framesUntilRefresh -= 1
@@ -137,7 +136,7 @@
         refreshesLeft -= 1
         if !followDisplay(), refreshesLeft > 0 { framesUntilRefresh = Self.refreshInterval }
       }
-      trackInteraction(interval: interval, timestamp: link.timestamp)
+      trackInteraction(interval: frame.interval, timestamp: link.timestamp)
     }
 
     // MARK: Interactions

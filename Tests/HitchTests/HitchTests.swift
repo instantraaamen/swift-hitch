@@ -69,6 +69,7 @@ private func onlyRecording(in directory: URL) throws -> Recording {
     let recording = try Recording.load(
       from: directory.appendingPathComponent("20231114-221320-000.json"))
     #expect(recording.version == Recording.currentVersion)
+    #expect(recording.recorderVersion == LibraryVersion.current)
     #expect(recording.metadata == ["commit": "abc123"])
     #expect(
       recording.series == [

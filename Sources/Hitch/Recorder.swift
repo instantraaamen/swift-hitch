@@ -137,6 +137,7 @@ final class Recorder: Sendable {
         state.conditionsAtStart.batteryState = conditions.batteryState
       }
       let recording = Recording(
+        recorderVersion: LibraryVersion.current,
         startedAt: state.startedAt,
         endedAt: now,
         secondsSinceLaunch: environment.secondsSinceLaunch,

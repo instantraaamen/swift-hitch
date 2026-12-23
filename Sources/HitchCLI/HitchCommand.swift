@@ -21,7 +21,7 @@ struct HitchCommand: ParsableCommand {
   static let configuration = CommandConfiguration(
     commandName: "hitch",
     abstract: "Record frame pacing on a device by hand, then compare before and after.",
-    version: "0.1.0",
+    version: LibraryVersion.current,
     subcommands: [Record.self, Report.self, Compare.self]
   )
 }
