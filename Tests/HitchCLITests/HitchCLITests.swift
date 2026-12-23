@@ -11,6 +11,7 @@
 //
 //===----------------------------------------------------------------------===//
 
+import ArgumentParser
 import Foundation
 import HitchAnalysis
 import HitchRecording
@@ -132,8 +133,11 @@ private func makeRecording(
   }
 
   @Test func keepsTheTextOfEveryScript() {
-    let text = "計測 👩\u{200D}🚀 می\u{200C}خواهم"
+    let text =
+      "計測 👩\u{200D}🚀 می\u{200C}خواهم שלום\u{200F}! 🏴\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}"
     #expect(text.printable == text)
+    // An override that makes the rest of the line read backwards is not kept.
+    #expect("a\u{202E}b".printable == #"a\u{202e}b"#)
   }
 }
 
@@ -151,7 +155,7 @@ private func makeRecording(
     for name in ["kept.json", "folder.json"] {
       let recording = root.appendingPathComponent(name)
       try Data("new".utf8).write(to: recording)
-      #expect(throws: CocoaError.self) {
+      #expect(throws: ValidationError.self) {
         try Record.save(recording, label: nil, in: output)
       }
     }

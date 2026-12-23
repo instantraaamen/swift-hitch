@@ -149,6 +149,11 @@ struct Record: ParsableCommand {
     try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
     let name = [label, file.lastPathComponent].compactMap { $0 }.joined(separator: "-")
     let destination = directory.appendingPathComponent(name)
+    guard !FileManager.default.fileExists(atPath: destination.path) else {
+      throw ValidationError(
+        "\(destination.path.printable) already exists. Pass another --label or --output. The recording is still in the app's container."
+      )
+    }
     try FileManager.default.copyItem(at: file, to: destination)
     return destination
   }
@@ -191,7 +196,12 @@ struct ShellError: Error, CustomStringConvertible {
   var status: Int32
   var output: String
 
-  var description: String { "`\(command)` exited with status \(status).\n\(output)" }
+  var description: String {
+    // The output can name files that the app chose the names of.
+    let lines = output.split(separator: "\n", omittingEmptySubsequences: false)
+    return "`\(command)` exited with status \(status).\n"
+      + lines.map { String($0).printable }.joined(separator: "\n")
+  }
 }
 
 enum Shell {

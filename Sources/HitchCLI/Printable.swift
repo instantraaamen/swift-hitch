@@ -16,16 +16,20 @@ import Foundation
 extension String {
   /// The text with the characters that could control a terminal or start a new line written out.
   ///
-  /// Recordings and goals can come from someone else. The two joiners that emoji and some
-  /// scripts need are kept.
+  /// Recordings and goals can come from someone else. Joiners, direction marks and the other
+  /// invisible characters that ordinary text uses are kept. Those that reorder the text around
+  /// them are written out.
   var printable: String {
     unicodeScalars.reduce(into: "") { result, scalar in
-      switch scalar.properties.generalCategory {
-      case .format where scalar.value == 0x200C || scalar.value == 0x200D:
-        result.unicodeScalars.append(scalar)
-      case .control, .format, .lineSeparator, .paragraphSeparator:
+      let isEscaped =
+        switch scalar.properties.generalCategory {
+        case .control, .lineSeparator, .paragraphSeparator: true
+        default:
+          (0x202A...0x202E).contains(scalar.value) || (0x2066...0x2069).contains(scalar.value)
+        }
+      if isEscaped {
         result += "\\u{\(String(scalar.value, radix: 16))}"
-      default:
+      } else {
         result.unicodeScalars.append(scalar)
       }
     }
