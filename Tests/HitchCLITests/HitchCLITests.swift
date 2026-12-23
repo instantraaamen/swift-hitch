@@ -11,6 +11,7 @@
 //
 //===----------------------------------------------------------------------===//
 
+import ArgumentParser
 import Foundation
 import HitchAnalysis
 import HitchRecording
@@ -94,7 +95,84 @@ private func makeRecording(
   }
 }
 
+/// Recordings and goals can come from someone else. What they say must not control the terminal
+/// or look like a line of the tool.
+@Suite struct PrintableTests {
+  private let hostile = "a\u{1B}[2J\u{07}\r\nall 1 goal(s) met"
+  private let shown = #"a\u{1b}[2J\u{7}\u{d}\u{a}all 1 goal(s) met"#
+
+  @Test func aReportWritesControlCharactersOut() {
+    let report = Format.report(
+      makeRecording(
+        series: [.init(name: hostile, values: [1, 2, 3])], metadata: ["note": hostile],
+        unfinishedIntervals: [hostile: 1]),
+      title: "run.json")
+    #expect(report.contains("note: \(shown)"))
+    #expect(!report.contains("\u{1B}"))
+    #expect(!report.contains("\r"))
+    #expect(!report.split(separator: "\n").contains { $0.hasPrefix("all 1 goal") })
+  }
+
+  @Test func aComparisonWritesControlCharactersOut() {
+    let summary = Summary(makeRecording(series: [.init(name: hostile, values: [1, 2, 3])]))
+    let text = Format.comparison(
+      Comparison(before: [summary], after: [summary]), beforeRuns: 1, afterRuns: 1, showRuns: false)
+    #expect(text.contains(shown))
+    #expect(!text.contains("\u{1B}"))
+  }
+
+  @Test func aFileThatCannotBeReadIsNotQuotedAsItIs() throws {
+    let file = FileManager.default.temporaryDirectory
+      .appendingPathComponent("hitch-cli-\(UUID().uuidString).json")
+    defer { try? FileManager.default.removeItem(at: file) }
+    try Data(#"{"a\u001b[2J": "not a number"}"#.utf8).write(to: file)
+    let error = #expect(throws: UnreadableFile.self) {
+      try load(file.path, with: Goals.load(from:))
+    }
+    #expect(error?.description.contains("\u{1B}") == false)
+  }
+
+  @Test func theOutputOfAFailedCommandKeepsItsLines() {
+    let error = ShellError(command: "tool", status: 1, output: "one\r\ntwo\u{1B}[2J")
+    #expect(error.description == "`tool` exited with status 1.\none\ntwo\\u{1b}[2J")
+  }
+
+  @Test func keepsTheTextOfEveryScript() {
+    let text =
+      "計測 👩\u{200D}🚀 می\u{200C}خواهم שלום\u{200F}! 🏴\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}"
+    #expect(text.printable == text)
+    // An override that makes the rest of the line read backwards is not kept.
+    #expect("a\u{202E}b".printable == #"a\u{202e}b"#)
+  }
+}
+
 @Suite struct RecordTests {
+  /// The app chooses the name of its recording.
+  @Test func leavesAloneWhatIsAlreadyThere() throws {
+    let root = FileManager.default.temporaryDirectory.appendingPathComponent(
+      "hitch-cli-\(UUID().uuidString)")
+    defer { try? FileManager.default.removeItem(at: root) }
+    let output = root.appendingPathComponent("output")
+    let directory = output.appendingPathComponent("folder.json")
+    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    let kept = output.appendingPathComponent("kept.json")
+    try Data("kept".utf8).write(to: kept)
+    for name in ["kept.json", "folder.json"] {
+      let recording = root.appendingPathComponent(name)
+      try Data("new".utf8).write(to: recording)
+      #expect(throws: ValidationError.self) {
+        try Record.save(recording, label: nil, in: output)
+      }
+    }
+    #expect(try Data(contentsOf: kept) == Data("kept".utf8))
+    #expect(FileManager.default.fileExists(atPath: directory.path))
+
+    let saved = try Record.save(
+      root.appendingPathComponent("kept.json"), label: "before", in: output)
+    #expect(saved.lastPathComponent == "before-kept.json")
+    #expect(try Data(contentsOf: saved) == Data("new".utf8))
+  }
+
   /// Older recordings stay on the device. The one to collect is found by the identifier that
   /// was passed at launch, not by being the newest file.
   @Test func picksTheRecordingOfThisRun() throws {

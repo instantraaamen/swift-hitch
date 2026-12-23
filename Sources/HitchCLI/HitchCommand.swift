@@ -40,15 +40,15 @@ struct Report: ParsableCommand {
   var strict = false
 
   func run() throws {
-    let loaded = try recordings.map { try Recording.load(from: URL(fileURLWithPath: $0)) }
+    let loaded = try recordings.map { try load($0, with: Recording.load(from:)) }
     for (path, recording) in zip(recordings, loaded) {
       print(Format.report(recording, title: path))
     }
     guard let goals else { return }
     let summaries = loaded.map(Summary.init)
     let outcome = GoalCheck(
-      goals: try Goals.load(from: URL(fileURLWithPath: goals)), summaries: summaries)
-    outcome.lines.forEach { print($0) }
+      goals: try load(goals, with: Goals.load(from:)), summaries: summaries)
+    outcome.lines.forEach { print($0.printable) }
     if outcome.failed(strict: strict) { throw ExitCode.failure }
   }
 }
@@ -90,17 +90,17 @@ struct Compare: ParsableCommand {
   }
 
   func run() throws {
-    let beforeRecordings = try before.map { try Recording.load(from: URL(fileURLWithPath: $0)) }
-    let afterRecordings = try after.map { try Recording.load(from: URL(fileURLWithPath: $0)) }
+    let beforeRecordings = try before.map { try load($0, with: Recording.load(from:)) }
+    let afterRecordings = try after.map { try load($0, with: Recording.load(from:)) }
     let beforeSummaries = beforeRecordings.map(Summary.init)
     let afterSummaries = afterRecordings.map(Summary.init)
 
     let issues = Comparability.issues(among: beforeRecordings + afterRecordings)
     for issue in issues {
-      print("warning: not comparable: \(issue)")
+      print("warning: not comparable: \(issue.printable)")
     }
     for caution in Comparability.cautions(about: beforeRecordings + afterRecordings) {
-      print("note: \(caution)")
+      print("note: \(caution.printable)")
     }
 
     let comparison = Comparison(before: beforeSummaries, after: afterSummaries)
@@ -111,8 +111,8 @@ struct Compare: ParsableCommand {
     var failed = strict && !issues.isEmpty
     if let goals {
       let outcome = GoalCheck(
-        goals: try Goals.load(from: URL(fileURLWithPath: goals)), summaries: afterSummaries)
-      outcome.lines.forEach { print($0) }
+        goals: try load(goals, with: Goals.load(from:)), summaries: afterSummaries)
+      outcome.lines.forEach { print($0.printable) }
       failed = failed || outcome.failed(strict: strict)
     }
     if failOnRegression, comparison.metrics.contains(where: { $0.verdict == .regressed }) {
@@ -222,7 +222,7 @@ enum Format {
     let samples = summary.samples.sorted { $0.key < $1.key }
     let rows = samples.map { name, statistics in
       [
-        name, "\(statistics.count)", number(statistics.min), number(statistics.p50),
+        name.printable, "\(statistics.count)", number(statistics.min), number(statistics.p50),
         number(statistics.p95),
         number(statistics.max),
       ]
@@ -244,7 +244,7 @@ enum Format {
       lines.append(
         "  note: \(count) interval(s) of \(name) were begun and never ended, and are not counted.")
     }
-    return lines.joined(separator: "\n") + "\n"
+    return lines.map(\.printable).joined(separator: "\n") + "\n"
   }
 
   static func comparison(_ comparison: Comparison, beforeRuns: Int, afterRuns: Int, showRuns: Bool)
@@ -253,7 +253,7 @@ enum Format {
     func runs(_ values: [Double]) -> String { values.map(number).joined(separator: " ") }
     let rows = comparison.metrics.map { metric in
       [
-        metric.name,
+        metric.name.printable,
         number(metric.before),
         number(metric.after),
         change(metric.delta),
@@ -271,7 +271,7 @@ enum Format {
       lines.append(
         "note: with one run before the change, noise is unknown and every difference counts.")
     }
-    return lines.joined(separator: "\n")
+    return lines.map(\.printable).joined(separator: "\n")
   }
 
   /// - Parameter leftAligned: The columns that hold text. The others hold numbers and are

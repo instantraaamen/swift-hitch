@@ -137,16 +137,25 @@ struct Record: ParsableCommand {
         """)
     }
 
-    let outputDirectory = URL(fileURLWithPath: output)
-    try FileManager.default.createDirectory(at: outputDirectory, withIntermediateDirectories: true)
+    let destination = try Self.save(file, label: label, in: URL(fileURLWithPath: output))
+    print(Format.report(recording, title: destination.path))
+  }
+
+  /// Copies a recording into the output directory.
+  ///
+  /// The app chose the name of the file, so whatever is already there under that name is left
+  /// alone and the copy fails. The recorder's own names carry the time to the millisecond.
+  static func save(_ file: URL, label: String?, in directory: URL) throws -> URL {
+    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
     let name = [label, file.lastPathComponent].compactMap { $0 }.joined(separator: "-")
-    let destination = outputDirectory.appendingPathComponent(name)
-    if FileManager.default.fileExists(atPath: destination.path) {
-      try FileManager.default.removeItem(at: destination)
+    let destination = directory.appendingPathComponent(name)
+    guard !FileManager.default.fileExists(atPath: destination.path) else {
+      throw ValidationError(
+        "\(destination.path.printable) already exists. Pass another --label or --output. The recording is still in the app's container."
+      )
     }
     try FileManager.default.copyItem(at: file, to: destination)
-
-    print(Format.report(recording, title: destination.path))
+    return destination
   }
 
   /// Finds the recording whose metadata carries the given run identifier.
@@ -187,7 +196,12 @@ struct ShellError: Error, CustomStringConvertible {
   var status: Int32
   var output: String
 
-  var description: String { "`\(command)` exited with status \(status).\n\(output)" }
+  var description: String {
+    // The output can name files that the app chose the names of.
+    let lines = output.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline)
+    return "`\(command)` exited with status \(status).\n"
+      + lines.map { String($0).printable }.joined(separator: "\n")
+  }
 }
 
 enum Shell {

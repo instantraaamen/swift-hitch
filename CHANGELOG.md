@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `hitch record` replaced a file, or a whole directory, that had the name of the recording. The app chooses that name. The command now fails and leaves what is there.
+- `hitch report` and `hitch compare` write control characters in names and values out instead of sending them to the terminal.
 - A frame is judged against the interval the display had announced for it, not the one it announced afterwards. When the display sped up, the last frame before the change counted as a hitch although it was on time, and when it slowed down, a late frame could go uncounted.
 
 ## [0.1.0] - 2026-11-13
