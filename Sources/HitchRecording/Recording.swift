@@ -103,8 +103,8 @@ public struct Recording: Codable, Equatable, Sendable {
 
     /// The time since the previous callback, in milliseconds.
     public var intervals: [Double]
-    /// The time the display expected between callbacks, as runs that add up to the number of
-    /// ``intervals``. A display that changes its refresh rate produces several runs.
+    /// The time the display had announced for each of the ``intervals``, as runs that add up to
+    /// their number. A display that changes its refresh rate produces several runs.
     public var expected: [ExpectedRun]
 
     public init(intervals: [Double] = [], expected: [ExpectedRun] = []) {
@@ -160,6 +160,9 @@ public struct Recording: Codable, Equatable, Sendable {
   }
 
   public var version: Int
+  /// The version of the library that made the recording. `nil` for a recording made with 0.1.0,
+  /// which did not store it.
+  public var recorderVersion: String?
   public var startedAt: Date
   public var endedAt: Date
   /// How long the process had been running when the recording started, in seconds. A recording
@@ -179,6 +182,7 @@ public struct Recording: Codable, Equatable, Sendable {
 
   public init(
     version: Int = Recording.currentVersion,
+    recorderVersion: String? = nil,
     startedAt: Date,
     endedAt: Date,
     secondsSinceLaunch: Double? = nil,
@@ -192,6 +196,7 @@ public struct Recording: Codable, Equatable, Sendable {
     unfinishedIntervals: [String: Int] = [:]
   ) {
     self.version = version
+    self.recorderVersion = recorderVersion
     self.startedAt = startedAt
     self.endedAt = endedAt
     self.secondsSinceLaunch = secondsSinceLaunch

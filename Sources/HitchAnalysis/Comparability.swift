@@ -39,6 +39,9 @@ public enum Comparability {
       }
     }
 
+    // What the recorder sees can change between versions, and with it the figures.
+    differs(
+      "The version of the recorder", recordings.map { $0.recorderVersion ?? "0.1.0 or earlier" })
     differs("The device", recordings.map(\.device.model))
     differs(
       "The system version", recordings.map { "\($0.device.systemName) \($0.device.systemVersion)" })
