@@ -93,6 +93,16 @@ import Testing
     #expect(issues == ["The device differs: iPhone13,4, iPhone17,1."])
   }
 
+  /// What the recorder's display link gets to see changed after 0.1.0, which did not store its
+  /// version.
+  @Test func differentRecordersAreNot() {
+    let issues = Comparability.issues(among: [
+      makeRecording(intervals: frames, recorderVersion: nil),
+      makeRecording(intervals: frames, recorderVersion: "0.2.0"),
+    ])
+    #expect(issues == ["The version of the recorder differs: 0.1.0 or earlier, 0.2.0."])
+  }
+
   @Test func differentRefreshRatesAreNot() {
     let issues = Comparability.issues(among: [
       makeRecording(
@@ -157,6 +167,14 @@ import Testing
       metadata: ["commit": "abc123"],
       unfinishedIntervals: ["a": 2])
     #expect(try Recording.decode(original.encoded()) == original)
+  }
+
+  /// Recordings made with 0.1.0 do not have the version of the recorder.
+  @Test func readsARecordingWithoutARecorderVersion() throws {
+    let original = makeRecording(intervals: [10, 20], recorderVersion: nil)
+    let data = try original.encoded()
+    #expect(!String(decoding: data, as: UTF8.self).contains("recorderVersion"))
+    #expect(try Recording.decode(data) == original)
   }
 
   @Test func refusesAnotherFormatVersion() throws {

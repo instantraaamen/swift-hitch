@@ -9,10 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - An example app, `Examples/HitchExample`, to try `hitch record` and `hitch compare` with.
+- The recorder stores its version in the recording, and `hitch compare` warns when the versions differ. Recordings made with 0.1.0 can still be read, and show as `0.1.0 or earlier`.
 
 ### Changed
 
 - The recorder's display link follows the display up to its highest refresh rate. It used to be called at 60 to 80 Hz on a 120 Hz iPhone while the display refreshed faster under a scroll, so shorter delays went unseen. The recorder is called more often while the display runs faster, up to twice as often. Figures recorded on such a device are not comparable with those of 0.1.0.
+
+### Fixed
+
+- A frame is judged against the interval the display had announced for it, not the one it announced afterwards. When the display sped up, the last frame before the change counted as a hitch although it was on time, and when it slowed down, a late frame could go uncounted.
 
 ## [0.1.0] - 2026-11-13
 

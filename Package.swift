@@ -46,7 +46,7 @@ let package = Package(
         .product(name: "ArgumentParser", package: "swift-argument-parser"),
       ]
     ),
-    .testTarget(name: "HitchTests", dependencies: ["Hitch", "HitchRecording"]),
+    .testTarget(name: "HitchTests", dependencies: ["Hitch", "HitchAnalysis", "HitchRecording"]),
     .testTarget(name: "HitchAnalysisTests", dependencies: ["HitchAnalysis", "HitchRecording"]),
     .testTarget(
       name: "HitchCLITests", dependencies: ["HitchCLI", "HitchAnalysis", "HitchRecording"]),

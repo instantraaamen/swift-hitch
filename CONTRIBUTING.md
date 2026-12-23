@@ -10,6 +10,8 @@ Thank you for helping out.
 - Add or update tests for the behaviour you change. A fix for a measurement that once misled someone gets a test that reproduces it.
 - Add a line to the Unreleased section of `CHANGELOG.md`.
 
+Before tagging a release, set `LibraryVersion.current` to its number, and back to the next one with `-dev` afterwards. Recordings carry it, and `hitch compare` relies on it.
+
 ## Style
 
 - Follow the [Swift API Design Guidelines](https://www.swift.org/documentation/api-design-guidelines/).

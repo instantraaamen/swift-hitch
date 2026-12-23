@@ -26,6 +26,7 @@ func makeRecording(
   thermalState: Recording.Conditions.ThermalState = .nominal,
   isLowPowerModeEnabled: Bool = false,
   metadata: [String: String] = [:],
+  recorderVersion: String? = "0.2.0",
   unfinishedIntervals: [String: Int] = [:]
 ) -> Recording {
   var frames = Recording.Frames()
@@ -36,6 +37,7 @@ func makeRecording(
     thermalState: thermalState, isLowPowerModeEnabled: isLowPowerModeEnabled,
     batteryState: .unplugged)
   return Recording(
+    recorderVersion: recorderVersion,
     startedAt: Date(timeIntervalSince1970: 0),
     endedAt: Date(timeIntervalSince1970: 60),
     secondsSinceLaunch: 0.5,
