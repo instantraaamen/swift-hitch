@@ -14,6 +14,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The recorder's display link follows the display up to its highest refresh rate. It used to be called at 60 to 80 Hz on a 120 Hz iPhone while the display refreshed faster under a scroll, so shorter delays went unseen. The recorder is called more often while the display runs faster, up to twice as often. Figures recorded on such a device are not comparable with those of 0.1.0.
 
+### Fixed
+
+- `hitch record` replaced a file, or a whole directory, that had the name of the recording. The app chooses that name. The command now fails and leaves what is there.
+- `hitch report` and `hitch compare` write control characters in names and values out instead of sending them to the terminal.
+
 ## [0.1.0] - 2026-11-13
 
 ### Added

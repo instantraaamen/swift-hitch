@@ -137,16 +137,20 @@ struct Record: ParsableCommand {
         """)
     }
 
-    let outputDirectory = URL(fileURLWithPath: output)
-    try FileManager.default.createDirectory(at: outputDirectory, withIntermediateDirectories: true)
-    let name = [label, file.lastPathComponent].compactMap { $0 }.joined(separator: "-")
-    let destination = outputDirectory.appendingPathComponent(name)
-    if FileManager.default.fileExists(atPath: destination.path) {
-      try FileManager.default.removeItem(at: destination)
-    }
-    try FileManager.default.copyItem(at: file, to: destination)
-
+    let destination = try Self.save(file, label: label, in: URL(fileURLWithPath: output))
     print(Format.report(recording, title: destination.path))
+  }
+
+  /// Copies a recording into the output directory.
+  ///
+  /// The app chose the name of the file, so whatever is already there under that name is left
+  /// alone and the copy fails. The recorder's own names carry the time to the millisecond.
+  static func save(_ file: URL, label: String?, in directory: URL) throws -> URL {
+    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    let name = [label, file.lastPathComponent].compactMap { $0 }.joined(separator: "-")
+    let destination = directory.appendingPathComponent(name)
+    try FileManager.default.copyItem(at: file, to: destination)
+    return destination
   }
 
   /// Finds the recording whose metadata carries the given run identifier.
