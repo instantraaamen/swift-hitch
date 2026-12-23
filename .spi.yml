@@ -1,5 +1,16 @@
 version: 1
 builder:
   configs:
-    - documentation_targets: [Hitch, HitchAnalysis, HitchRecording]
-      platform: ios
+    # Only the library is built for these. Left alone, the index builds every target of the
+    # package, and the `hitch` command line tool only builds for macOS.
+    - platform: ios
+      scheme: Hitch
+      documentation_targets: [Hitch, HitchAnalysis, HitchRecording]
+    - platform: tvos
+      scheme: Hitch
+    - platform: visionos
+      scheme: Hitch
+    # Xcode gives the targets `Hitch` and `hitch` the same build directory when the file system
+    # does not tell upper and lower case apart. The tool is covered by the build with SwiftPM.
+    - platform: macos-xcodebuild
+      scheme: Hitch
