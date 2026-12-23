@@ -198,7 +198,7 @@ struct ShellError: Error, CustomStringConvertible {
 
   var description: String {
     // The output can name files that the app chose the names of.
-    let lines = output.split(separator: "\n", omittingEmptySubsequences: false)
+    let lines = output.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline)
     return "`\(command)` exited with status \(status).\n"
       + lines.map { String($0).printable }.joined(separator: "\n")
   }

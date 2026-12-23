@@ -132,6 +132,11 @@ private func makeRecording(
     #expect(error?.description.contains("\u{1B}") == false)
   }
 
+  @Test func theOutputOfAFailedCommandKeepsItsLines() {
+    let error = ShellError(command: "tool", status: 1, output: "one\r\ntwo\u{1B}[2J")
+    #expect(error.description == "`tool` exited with status 1.\none\ntwo\\u{1b}[2J")
+  }
+
   @Test func keepsTheTextOfEveryScript() {
     let text =
       "計測 👩\u{200D}🚀 می\u{200C}خواهم שלום\u{200F}! 🏴\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}"
