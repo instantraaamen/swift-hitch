@@ -10,12 +10,14 @@
 		22BA4478D1FA0FA7DD2CC3E2 /* Pictures.swift in Sources */ = {isa = PBXBuildFile; fileRef = A41B682A960DC0980B012A17 /* Pictures.swift */; };
 		48D8F941DFE50FB6BBCD56A5 /* ItemList.swift in Sources */ = {isa = PBXBuildFile; fileRef = B990182D6A92C295B19BFD59 /* ItemList.swift */; };
 		9EB2371101B3202A237E4D39 /* HitchExampleApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18BAA2C6C87768D9E0257BC5 /* HitchExampleApp.swift */; };
+		E4CBF12D4F8902D8273185E5 /* Autoplay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6195CA03F76124EFDDE0D725 /* Autoplay.swift */; };
 		F903F88D9381C29AC3746D09 /* Hitch in Frameworks */ = {isa = PBXBuildFile; productRef = 35CD5CAB1C51B461629AFAD0 /* Hitch */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		18BAA2C6C87768D9E0257BC5 /* HitchExampleApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HitchExampleApp.swift; sourceTree = "<group>"; };
 		359A78059ABC5E3007A9D66E /* HitchExample.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = HitchExample.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		6195CA03F76124EFDDE0D725 /* Autoplay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Autoplay.swift; sourceTree = "<group>"; };
 		A41B682A960DC0980B012A17 /* Pictures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Pictures.swift; sourceTree = "<group>"; };
 		AD22628D50FFB32D50E10A50 /* swift-hitch */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "swift-hitch"; path = ../..; sourceTree = SOURCE_ROOT; };
 		B990182D6A92C295B19BFD59 /* ItemList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemList.swift; sourceTree = "<group>"; };
@@ -54,6 +56,7 @@
 		607F7700184041AB235FAED2 /* HitchExample */ = {
 			isa = PBXGroup;
 			children = (
+				6195CA03F76124EFDDE0D725 /* Autoplay.swift */,
 				18BAA2C6C87768D9E0257BC5 /* HitchExampleApp.swift */,
 				F453525B8ACA8F3052D3FE5F /* Info.plist */,
 				B990182D6A92C295B19BFD59 /* ItemList.swift */,
@@ -133,6 +136,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				E4CBF12D4F8902D8273185E5 /* Autoplay.swift in Sources */,
 				9EB2371101B3202A237E4D39 /* HitchExampleApp.swift in Sources */,
 				48D8F941DFE50FB6BBCD56A5 /* ItemList.swift in Sources */,
 				22BA4478D1FA0FA7DD2CC3E2 /* Pictures.swift in Sources */,

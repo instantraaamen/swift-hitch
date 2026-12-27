@@ -6,9 +6,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-27
+
 ### Added
 
-- An example app, `Examples/HitchExample`, to try `hitch record` and `hitch compare` with.
+- An example app, `Examples/HitchExample`, to try `hitch record` and `hitch compare` with. Launched with `--play`, it scrolls by itself.
 - The recorder stores its version in the recording, and `hitch compare` warns when the versions differ. Recordings made with 0.1.0 can still be read, and show as `0.1.0 or earlier`.
 
 ### Changed
@@ -36,5 +38,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Detection of durations that fall into two groups.
 - Separate products for the recorder (`Hitch`), the file format (`HitchRecording`) and the analysis (`HitchAnalysis`).
 
-[Unreleased]: https://github.com/instantraaamen/swift-hitch/compare/0.1.0...HEAD
+[Unreleased]: https://github.com/instantraaamen/swift-hitch/compare/0.2.0...HEAD
+[0.2.0]: https://github.com/instantraaamen/swift-hitch/compare/0.1.0...0.2.0
 [0.1.0]: https://github.com/instantraaamen/swift-hitch/releases/tag/0.1.0

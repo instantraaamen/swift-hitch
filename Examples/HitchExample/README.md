@@ -30,32 +30,45 @@ swift run hitch compare \
 
 Without a device, `--simulator booted` in place of `--device <UDID>` runs the same flow. Simulator figures say little about a device.
 
+## Let it scroll by itself
+
+With `--play` the app scrolls the list and opens six rows on its own, the same way every time. Keep the device unlocked, leave it alone, and press Return once the list has stopped, after about 45 seconds:
+
+```sh
+swift run hitch record --device <UDID> --bundle-id com.example.HitchExample --label before -- --play --slow
+swift run hitch record --device <UDID> --bundle-id com.example.HitchExample --label after -- --play
+```
+
+The app moves its own list, so no test runner is involved and accessibility stays off. It is still not a finger. There are no touches, so the `open.detail` figures are missing, and the display is asked for its highest refresh rate during every fling. For your own app, a sequence like this suits a comparison of two builds; use the app by hand to learn how it does in use.
+
 ## What it showed
 
-Three runs of each on an iPhone 18 Pro with iOS 27.2, a release build, about 30 seconds of scrolling and opening rows by hand:
+Three runs of each with `--play`, taken in turns, on an iPhone 18 Pro with iOS 27.3.1, a release build:
 
 ```
 median of 3 run(s) before, 3 run(s) after
-metric                              before  after  change  noise    verdict
-frame.max                              167   82.0   -84.6   18.2   improved
-hitchTimeRatio                         130   30.0   -99.9   64.5   improved
-open.detail.longestFrameAfter.p95      167   52.2    -114   18.2   improved
-open.detail.touchUpToHandler.p95      31.3   28.7    -2.6    3.1  unchanged
-thumbnail.load[miss].p50               4.8   26.6   +21.8    0.1  regressed
-thumbnail.load[miss].p95               5.2    435    +430    1.7  regressed
+metric                    before  after  change  noise    verdict
+detail.load[miss].p50        112    129   +16.6    4.5  regressed
+frame.max                    135   87.5   -47.5   30.7   improved
+hitchTimeRatio              91.1    9.6   -81.5    6.0   improved
+longFrameCount               6.0    0.0    -6.0    0.0   improved
+thumbnail.load[miss].p50     8.8   10.0    +1.1    0.4  regressed
+thumbnail.load[miss].p95    17.0   18.1    +1.1    0.4  regressed
 ```
 
-- The hitch time ratio fell from 130 ms/s to 30 ms/s. On the main thread every picture cost the scroll about 5 ms, and a fast scroll asks for several in one frame.
-- `thumbnail.load[miss]` went *up*, from 5 ms to hundreds at the 95th percentile. In the background many pictures are drawn at once and wait for each other. The scroll is smoother all the same, because that time is no longer spent on the main thread. A duration alone does not say how a screen feels; read it next to the frame figures.
-- `open.detail.longestFrameAfter` fell from 167 ms to 52 ms: the large picture of the detail screen no longer holds up the frames of the transition. `touchUpToHandler` did not change, because nothing kept the tap waiting in either case.
-- 30 ms/s is still far from good. Moving the drawing off the main thread removed one cause of the hitches in a fast scroll, not all of them.
+- The hitch time ratio fell from 91.1 ms/s to 9.6 ms/s. On the main thread every picture takes its time from the scroll, and a fast scroll asks for several in one frame.
+- The six frames over 100 ms are gone. There was one for each row opened, while the large picture of the detail screen was drawn on the main thread.
+- `thumbnail.load[miss]` and `detail.load[miss]` went *up* a little. The scroll is smoother all the same, because that time is no longer spent on the main thread. A duration alone does not say how a screen feels; read it next to the frame figures.
+- 9.6 ms/s is not zero. Moving the drawing off the main thread removed the largest cause of the hitches, not all of them.
 
-The runs were made by hand and were not alike. One loaded 584 pictures and another 2292, which is why the noise of `hitchTimeRatio` is as large as 64.5. Your figures will differ; the direction should not. These figures were recorded with 0.1.0, whose display link ran at 60 Hz for about two thirds of the frames and at 80 Hz for the rest, and not at 120 Hz. The recorder now follows the display up to 120 Hz and sees shorter delays, so the same runs would give other figures today.
+Every run loaded 435 thumbnails that were not cached, which is why the noise of `hitchTimeRatio` is only 6.0. Runs made by hand differ far more from each other. Your figures will differ; the direction should not.
 
 ## Where the calls are
 
 - `HitchExampleApp.swift` starts the recorder.
 - `Pictures.swift` wraps the loading of a picture in a `HitchSignposter` interval, tagged `hit`, `miss`, or `joined` when it waited for a picture already being drawn.
 - `ItemList.swift` marks the tap that opens the detail screen.
+
+`Autoplay.swift` is what `--play` runs. It makes no calls to `Hitch`.
 
 The Xcode project is generated from `project.yml` with [XcodeGen](https://github.com/yonaskolb/XcodeGen). After changing `project.yml`, run `xcodegen generate` in this directory.

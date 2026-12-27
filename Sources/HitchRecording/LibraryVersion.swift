@@ -14,5 +14,5 @@
 /// The version of this package. The recorder stores it in every recording, and
 /// `hitch --version` prints it.
 package enum LibraryVersion {
-  package static let current = "0.2.0-dev"
+  package static let current = "0.2.0"
 }
