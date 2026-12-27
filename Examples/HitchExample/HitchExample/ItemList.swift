@@ -51,6 +51,9 @@ struct ItemList: View {
           .navigationTitle("Item \(index + 1)")
       }
     }
+    .task {
+      if Autoplay.isRequested { await Autoplay.run(path: $path) }
+    }
   }
 }
 
